@@ -20,7 +20,8 @@ if command -v apt-get &>/dev/null; then
     sudo apt-get update -y
     sudo apt-get install -y \
         curl wget git tmux neovim fzf ripgrep fd-find bat eza btop \
-        xclip wl-clipboard w3m w3m-img golang-go nodejs alacritty
+        xclip wl-clipboard w3m w3m-img golang-go nodejs alacritty \
+        starship zoxide atuin
 fi
 
 # Fix Debian/Ubuntu binary name aliases for bat and fd
@@ -66,6 +67,20 @@ if ! command -v btop &>/dev/null && [ ! -f "$LOCAL_BIN/btop" ]; then
         rm -rf /tmp/btop
     fi
 fi
+
+# bash-preexec (atuin needs it to record bash history)
+if [ ! -f "$HOME/.bash-preexec.sh" ]; then
+    echo "  -> Installing bash-preexec..."
+    curl -fsSL "https://raw.githubusercontent.com/rcaloras/bash-preexec/master/bash-preexec.sh" -o "$HOME/.bash-preexec.sh"
+fi
+
+# tmux plugins for session save & restore
+for plugin in tmux-resurrect tmux-continuum; do
+    if [ ! -d "$HOME/.tmux/plugins/$plugin" ]; then
+        echo "  -> Installing $plugin..."
+        git clone --depth 1 "https://github.com/tmux-plugins/$plugin" "$HOME/.tmux/plugins/$plugin"
+    fi
+done
 
 # ------------------------------------------------------------------------------
 # 3. Configure DevPod Docker Provider
