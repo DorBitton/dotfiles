@@ -70,3 +70,10 @@ export VISUAL="nvim"
 source <(kubectl completion bash)
 alias k=kubectl
 complete -o default -F __start_kubectl k
+
+# Prompt (starship), smarter cd (z), shared searchable history across panes (atuin, Ctrl-R)
+# bash-preexec must load before atuin so commands get recorded
+[[ -f ~/.bash-preexec.sh ]] && source ~/.bash-preexec.sh
+command -v starship &>/dev/null && eval "$(starship init bash)"
+command -v zoxide &>/dev/null && eval "$(zoxide init bash)"
+command -v atuin &>/dev/null && eval "$(atuin init bash --disable-up-arrow)"

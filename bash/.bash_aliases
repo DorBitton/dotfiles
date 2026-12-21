@@ -204,6 +204,7 @@ help-tmux() {
    Ctrl-b %                    -> Split pane vertically (left / right)
    Ctrl-b "                    -> Split pane horizontally (top / bottom)
    Ctrl-b <arrow> / h,j,k,l    -> Move focus between panes
+   Ctrl-b Tab                  -> Jump back to last window
    Ctrl-b z                    -> Toggle Zoom (maximize / minimize active pane)
    Ctrl-b x                    -> Kill active pane
 
@@ -211,7 +212,16 @@ help-tmux() {
    Ctrl-b [                    -> Enter Copy mode (scroll with arrows / Vi keys)
    v                           -> Start selection (while in Copy mode)
    y / Enter                   -> Yank to system clipboard and exit Copy mode
-   Ctrl-b P                    -> Paste tmux buffer
+   Mouse drag / double / triple-click -> Copy to system clipboard
+   Shift + drag                -> Plain Alacritty selection (bypasses tmux)
+   Right-click / Ctrl+Shift+V  -> Paste system clipboard
+   Ctrl-b P                    -> Paste system clipboard
+   Ctrl-b ]                    -> Paste tmux buffer
+
+6. SAVE & RESTORE (survives reboot):
+   Auto-saves every 15 minutes
+   Ctrl-b Ctrl-s               -> Save now
+   Ctrl-b Ctrl-r               -> Restore after reboot
 ================================================================================
 TMUX_EOF
 }
