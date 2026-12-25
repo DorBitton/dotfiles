@@ -28,7 +28,9 @@ source ~/.bashrc
 | **Shell** | **Bash (`/bin/bash`)** | Clean POSIX-first shell, fast git-branch prompt, smart history |
 | **Multiplexer** | **Tmux 3.6** | Default `Ctrl-b` prefix, 1-based indexing, top status bar, OS clipboard sync |
 | **Terminal** | **Alacritty** | GPU-accelerated, Catppuccin Mocha theme, zero latency |
-| **Editor** | **LazyVim (Neovim)** | Modular Neovim setup with LSP, treesitter, formatting, and `leetcode.nvim` |
+| **Editor** | **LazyVim (Neovim)** | Modular Neovim setup with LSP, treesitter, formatting, `leetcode.nvim`, and language extras for Go, Terraform, YAML, Helm, Docker, JSON |
+| **Prompt** | **Starship** | Shows the current Kubernetes context and namespace |
+| **Kubernetes & IaC** | `kubectl`, `helm`, `k9s`, `kubectx`/`kubens`, `stern`, `k3d`, `terraform`, `tflint` | Cluster operations and infrastructure as code, with bash completion |
 | **Dev Containers**| **DevPod + Docker** | Isolated development environments (`devpod up .` and `sandbox`) |
 | **AI CLI** | **Google Antigravity (`agy`)** | Unix-piped Gemini 3.7 Flash queries (`?? "question"`) |
 | **Language** | **Go 1.26** | `$GOPATH` and `~/go/bin` in `$PATH` |
@@ -58,5 +60,7 @@ sandbox             # Launch instant disposable Ubuntu sandbox
 sandbox python:3.12 # Launch instant Python sandbox
 sandbox golang      # Launch instant Go sandbox
 btop                # Launch hardware & process monitor
+kx / kn             # Switch Kubernetes context / namespace
+present / unpresent # Bigger font for screen sharing, then back to normal
 nvim leetcode.nvim  # Open LeetCode dashboard directly in Neovim
 ```

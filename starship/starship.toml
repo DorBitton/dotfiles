@@ -1,0 +1,7 @@
+[line_break]
+disabled = true
+
+# Show the current cluster and namespace: always know where kubectl points
+[kubernetes]
+disabled = false
+format = '[⎈ $context( \($namespace\))]($style) '

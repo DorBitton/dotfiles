@@ -6,7 +6,7 @@ set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LOCAL_BIN="$HOME/.local/bin"
-mkdir -p "$LOCAL_BIN" "$HOME/bin" "$HOME/go/bin" "$HOME/.config/alacritty" "$HOME/.config/nvim" "$HOME/.claude" "$HOME/.gemini/config"
+mkdir -p "$LOCAL_BIN" "$HOME/bin" "$HOME/go/bin" "$HOME/.config/alacritty" "$HOME/.claude" "$HOME/.gemini/config"
 
 echo "============================================================"
 echo " 🚀 Setting up Sovereign 2026 CLI Environment"
@@ -21,7 +21,7 @@ if command -v apt-get &>/dev/null; then
     sudo apt-get install -y \
         curl wget git tmux neovim fzf ripgrep fd-find bat eza btop \
         xclip wl-clipboard w3m w3m-img golang-go nodejs alacritty \
-        starship zoxide atuin
+        starship zoxide atuin unzip
 fi
 
 # Fix Debian/Ubuntu binary name aliases for bat and fd
@@ -83,6 +83,69 @@ for plugin in tmux-resurrect tmux-continuum; do
 done
 
 # ------------------------------------------------------------------------------
+# 2b. Kubernetes & IaC Tools (kubectl, terraform, helm, k9s, kubectx/kubens, stern, k3d, tflint)
+# ------------------------------------------------------------------------------
+echo "☸️  [2/6] Installing Kubernetes & IaC tools to $LOCAL_BIN..."
+
+gh_latest() { curl -fsSL "https://api.github.com/repos/$1/releases/latest" | grep -Po '"tag_name": "\K[^"]*'; }
+missing() { ! command -v "$1" &>/dev/null && [ ! -f "$LOCAL_BIN/$1" ]; }
+
+if missing kubectl; then
+    echo "  -> Installing kubectl..."
+    KUBECTL_VER=$(curl -fsSL https://dl.k8s.io/release/stable.txt)
+    curl -fsSL "https://dl.k8s.io/release/${KUBECTL_VER}/bin/linux/amd64/kubectl" -o "$LOCAL_BIN/kubectl"
+    chmod +x "$LOCAL_BIN/kubectl"
+fi
+
+if missing terraform; then
+    echo "  -> Installing terraform..."
+    TF_VER=$(curl -fsSL https://checkpoint-api.hashicorp.com/v1/check/terraform | grep -Po '"current_version":"\K[^"]*')
+    curl -fsSL "https://releases.hashicorp.com/terraform/${TF_VER}/terraform_${TF_VER}_linux_amd64.zip" -o /tmp/terraform.zip
+    unzip -oq /tmp/terraform.zip terraform -d "$LOCAL_BIN" && rm /tmp/terraform.zip
+fi
+
+if missing helm; then
+    echo "  -> Installing helm..."
+    HELM_VER=$(gh_latest helm/helm)
+    curl -fsSL "https://get.helm.sh/helm-${HELM_VER}-linux-amd64.tar.gz" | tar -xz -C /tmp linux-amd64/helm
+    mv /tmp/linux-amd64/helm "$LOCAL_BIN/" && rm -rf /tmp/linux-amd64
+fi
+
+if missing k9s; then
+    echo "  -> Installing k9s..."
+    K9S_VER=$(gh_latest derailed/k9s)
+    curl -fsSL "https://github.com/derailed/k9s/releases/download/${K9S_VER}/k9s_Linux_amd64.tar.gz" | tar -xz -C "$LOCAL_BIN" k9s
+fi
+
+for tool in kubectx kubens; do
+    if missing "$tool"; then
+        echo "  -> Installing $tool..."
+        KCTX_VER=$(gh_latest ahmetb/kubectx)
+        curl -fsSL "https://github.com/ahmetb/kubectx/releases/download/${KCTX_VER}/${tool}_${KCTX_VER}_linux_x86_64.tar.gz" | tar -xz -C "$LOCAL_BIN" "$tool"
+    fi
+done
+
+if missing stern; then
+    echo "  -> Installing stern..."
+    STERN_VER=$(gh_latest stern/stern)
+    curl -fsSL "https://github.com/stern/stern/releases/download/${STERN_VER}/stern_${STERN_VER#v}_linux_amd64.tar.gz" | tar -xz -C "$LOCAL_BIN" stern
+fi
+
+if missing k3d; then
+    echo "  -> Installing k3d..."
+    K3D_VER=$(gh_latest k3d-io/k3d)
+    curl -fsSL "https://github.com/k3d-io/k3d/releases/download/${K3D_VER}/k3d-linux-amd64" -o "$LOCAL_BIN/k3d"
+    chmod +x "$LOCAL_BIN/k3d"
+fi
+
+if missing tflint; then
+    echo "  -> Installing tflint..."
+    TFLINT_VER=$(gh_latest terraform-linters/tflint)
+    curl -fsSL "https://github.com/terraform-linters/tflint/releases/download/${TFLINT_VER}/tflint_linux_amd64.zip" -o /tmp/tflint.zip
+    unzip -oq /tmp/tflint.zip tflint -d "$LOCAL_BIN" && rm /tmp/tflint.zip
+fi
+
+# ------------------------------------------------------------------------------
 # 3. Configure DevPod Docker Provider
 # ------------------------------------------------------------------------------
 echo "🐳 [3/6] Configuring DevPod..."
@@ -116,6 +179,9 @@ ln -sf "$DOTFILES_DIR/tmux/.tmux.conf" "$HOME/.tmux.conf"
 backup_if_exists "$HOME/.config/alacritty/alacritty.toml"
 ln -sf "$DOTFILES_DIR/alacritty/alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"
 
+backup_if_exists "$HOME/.config/starship.toml"
+ln -sf "$DOTFILES_DIR/starship/starship.toml" "$HOME/.config/starship.toml"
+
 # Link ask-ai
 install -m 755 "$DOTFILES_DIR/bin/ask-ai" "$LOCAL_BIN/ask-ai"
 
@@ -132,9 +198,11 @@ ln -sf "$DOTFILES_DIR/ai/AGENTS.md" "$HOME/.gemini/config/AGENTS.md"
 # 5. Setup Neovim (LazyVim)
 # ------------------------------------------------------------------------------
 echo "📝 [5/6] Setting up Neovim & LazyVim..."
-if [ ! -d "$HOME/.config/nvim/lua" ]; then
-    cp -r "$DOTFILES_DIR/nvim/"* "$HOME/.config/nvim/" 2>/dev/null || true
+# Symlink the whole config dir so edits made in Neovim land in this repo
+if [ -d "$HOME/.config/nvim" ] && [ ! -L "$HOME/.config/nvim" ]; then
+    mv "$HOME/.config/nvim" "$HOME/.config/nvim.bak.$(date +%s)"
 fi
+ln -sfn "$DOTFILES_DIR/nvim" "$HOME/.config/nvim"
 
 # ------------------------------------------------------------------------------
 # 6. Default Shell Setup

@@ -69,6 +69,9 @@ export VISUAL="nvim"
 source <(kubectl completion bash)
 alias k=kubectl
 complete -o default -F __start_kubectl k
+command -v helm &>/dev/null && source <(helm completion bash)
+command -v k3d &>/dev/null && source <(k3d completion bash)
+command -v stern &>/dev/null && source <(stern --completion bash)
 
 # Prompt (starship), smarter cd (z), shared searchable history across panes (atuin, Ctrl-R)
 # bash-preexec must load before atuin so commands get recorded
@@ -76,3 +79,9 @@ complete -o default -F __start_kubectl k
 command -v starship &>/dev/null && eval "$(starship init bash)"
 command -v zoxide &>/dev/null && eval "$(zoxide init bash)"
 command -v atuin &>/dev/null && eval "$(atuin init bash --disable-up-arrow)"
+
+# bun
+if [ -d "$HOME/.bun" ]; then
+  export BUN_INSTALL="$HOME/.bun"
+  export PATH="$BUN_INSTALL/bin:$PATH"
+fi

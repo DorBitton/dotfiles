@@ -42,6 +42,14 @@ alias t='tmux attach || tmux new-session'
 alias tl='tmux list-sessions'
 alias tn='tmux new-session -s'
 
+# Kubernetes shortcuts
+alias kx='kubectx'
+alias kn='kubens'
+
+# Screen-share mode: bigger font in every Alacritty window, then back to normal
+alias present='alacritty msg config -w -1 font.size=16'
+alias unpresent='alacritty msg config -w -1 --reset'
+
 # AI Aliases (using Google Antigravity / Gemini)
 alias '??'='ask-ai'
 alias ai='ask-ai'
